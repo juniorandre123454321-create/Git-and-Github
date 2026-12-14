@@ -1,148 +1,162 @@
-const button = document.getElementById("changeBg")
+"use strict";
 
-//calculator variables
+const display = document.getElementById("display");
+const themeButton = document.getElementById("changeBg");
 
-const display = document.getElementById("display")
+const clearButton = document.getElementById("clear");
+const backspaceButton = document.getElementById("backspace");
+const decimalButton = document.getElementById("decimal");
+const equalsButton = document.getElementById("equals");
 
-//topbar buttons
-const divide = document.getElementById("divide")
-const multiply = document.getElementById("multiply")
-const subtract = document.getElementById("subtract")
-const add = document.getElementById("add")
+const numberButtons = document.querySelectorAll("[data-number]");
+const operatorButtons = document.querySelectorAll("[data-operation]");
 
-//calculator buttons
-const clearButton = document.getElementById("clear")
-const backspaceButton = document.getElementById("backspace")
-const seven = document.getElementById("seven")
-const eight = document.getElementById("eight")
-const nine = document.getElementById("nine")
-const four = document.getElementById("four")
-const five = document.getElementById("five")
-const six = document.getElementById("six")
-const one = document.getElementById("one")
-const two = document.getElementById("two")
-const three = document.getElementById("three")
-const zero = document.getElementById("zero")
-const decimal = document.getElementById("decimal")
-const equals = document.getElementById("equals")
+let currentInput = "0";
+let previousInput = null;
+let operator = null;
+let waitingForInput = false;
+let hasError = false;''
 
-let stage = 'white'
-
-let currentInput = null
-let previousInput = null
-let operator = null
-
-
-button.addEventListener('click', () => {
-
-    if (stage === 'white') {
-        document.getElementById("body").style.backgroundColor = 'rgba(70, 71, 71, 0.44)'
-        stage = 'black'
-    } else {
-        document.getElementById("body").style.backgroundColor = 'rgba(240, 255, 254, 0.438)'
-        stage = 'white'
-    }
-
-})
-
-
+function updateDisplay(value = currentInput) {
+    display.value = value;
+}
 
 function clearDisplay() {
-    console.log('clear button clicked')
-    currentInput = null
-    console.log('currentInput:', currentInput)
-    previousInput = null
-    console.log('previousInput:', previousInput)
-    operator = null
-    console.log('operator:', operator)
-    result = null
-    console.log('result:', result)
-    display.value = '0'
-    console.log('display.value:', display.value)
+    currentInput = "0";
+    previousInput = null;
+    operator = null;
+    waitingForInput = false;
+    hasError = false;
+    updateDisplay();
 }
 
 function backspace() {
-    console.log('backspace button clicked')
-    currentInput = currentInput.slice(0, -1)
-    display.value = currentInput || '0'
+    if (hasError || waitingForInput) return;
+
+    currentInput = currentInput.slice(0, -1);
+    if (!currentInput || currentInput === "-") currentInput = "0";
+    updateDisplay();
 }
 
 function appendNumber(number) {
-    if (currentInput === null) {
-        currentInput = ''
+    if (hasError) clearDisplay();
+
+    if (waitingForInput) {
+        currentInput = "0";
+        waitingForInput = false;
     }
-    if (number === '.' && currentInput.includes('.')) return
-    currentInput += number
-    display.value = currentInput
+
+    if (number === ".") {
+        if (currentInput.includes(".")) return;
+        if (currentInput === "0") {
+            currentInput = "0.";
+        } else {
+            currentInput += ".";
+        }
+    } else {
+        currentInput = currentInput === "0" ? number : currentInput + number;
+    }
+
+    updateDisplay();
 }
 
-function setOperator(op) {
-    operator = op
-    previousInput = currentInput
-    currentInput = null
-}
+function performCalculation() {
+    if (previousInput === null || operator === null) return null;
 
-
-function calculate() {
-    if (previousInput === null || currentInput === null) return
-
-    let prev = parseFloat(previousInput)
-    let current = parseFloat(currentInput)
-    let result
+    const previous = Number(previousInput);
+    const current = Number(currentInput);
 
     switch (operator) {
-        case '+':
-            result = prev + current
-            break
-        case '-':
-            result = prev - current
-            break
-        case '×':
-            result = prev * current
-            break
-        case '÷':
-            result = prev / current
-            break
-        default:
-            return
+        case "+": return previous + current;
+        case "-": return previous - current;
+        case "×": return previous * current;
+        case "÷":
+            if (current === 0) return null;
+            return previous / current;
+        default: return null;
+    }
+}
+
+function formatResult(result) {
+    return Number.isInteger(result)
+        ? result.toString()
+        : String(Number(result.toPrecision(12)));
+}
+
+function setOperator(nextOperator) {
+    if (hasError) clearDisplay();
+
+    if (operator && !waitingForInput) {
+        const result = performCalculation();
+
+        if (result === null) {
+            showError();
+            return;
+        }
+
+        currentInput = formatResult(result);
+        updateDisplay();
     }
 
-    
-    display.value = result.toString()
-    currentInput = result.toString()
-    previousInput = null
-    operator = null
-
-    return result
-    
+    previousInput = currentInput;
+    operator = nextOperator;
+    waitingForInput = true;
 }
 
-function result() {
-    calculate()
-    display.value = result.toString()
+function calculate() {
+    if (operator === null || previousInput === null || waitingForInput) return;
+
+    const result = performCalculation();
+
+    if (result === null) {
+        showError();
+        return;
+    }
+
+    currentInput = formatResult(result);
+    previousInput = null;
+    operator = null;
+    waitingForInput = true;
+    updateDisplay();
 }
 
-backspaceButton.addEventListener('click', backspace)
-clearButton.addEventListener('click', clearDisplay)
+function showError() {
+    hasError = true;
+    currentInput = "0";
+    previousInput = null;
+    operator = null;
+    waitingForInput = true;
+    updateDisplay("Error");
+}
 
-// appendNumber event listeners
-nine.addEventListener('click', () => appendNumber('9'))
-eight.addEventListener('click', () => appendNumber('8'))
-seven.addEventListener('click', () => appendNumber('7'))
-six.addEventListener('click', () => appendNumber('6'))
-five.addEventListener('click', () => appendNumber('5'))
-four.addEventListener('click', () => appendNumber('4'))
-three.addEventListener('click', () => appendNumber('3'))
-two.addEventListener('click', () => appendNumber('2'))
-one.addEventListener('click', () => appendNumber('1'))
-zero.addEventListener('click', () => appendNumber('0'))
-decimal.addEventListener('click', () => appendNumber('.'))
+numberButtons.forEach((button) => {
+    button.addEventListener("click", () => appendNumber(button.dataset.number));
+});
 
-// setOperator event listeners
-add.addEventListener('click', () => setOperator('+'))
-subtract.addEventListener('click', () => setOperator('-'))
-multiply.addEventListener('click', () => setOperator('×'))
-divide.addEventListener('click', () => setOperator('÷'))
+operatorButtons.forEach((button) => {
+    button.addEventListener("click", () => setOperator(button.dataset.operation));
+});
 
-//equals event listener
-equals.addEventListener('click', calculate)
+clearButton.addEventListener("click", clearDisplay);
+backspaceButton.addEventListener("click", backspace);
+decimalButton.addEventListener("click", () => appendNumber("."));
+equalsButton.addEventListener("click", calculate);
+
+themeButton.addEventListener("click", () => {
+    document.documentElement.classList.toggle("dark");
+    const isDark = document.documentElement.classList.contains("dark");
+    themeButton.setAttribute("aria-pressed", String(isDark));
+});
+
+document.addEventListener("keydown", (event) => {
+    if (/^[0-9]$/.test(event.key)) appendNumber(event.key);
+    if (event.key === "." || event.key === ",") appendNumber(".");
+    if (["+", "-", "*", "×", "/", "÷"].includes(event.key)) {
+        setOperator(event.key === "*" ? "×" : event.key === "/" ? "÷" : event.key);
+    }
+    if (event.key === "Enter" || event.key === "=") calculate();
+    if (event.key === "Backspace") backspace();
+    if (event.key === "Escape") clearDisplay();
+});
+
+updateDisplay();

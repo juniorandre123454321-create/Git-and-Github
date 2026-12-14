@@ -4,95 +4,67 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Git and GitHub</title>
-    <style>
-        .navbar {
-            background-color: rgba(20, 23, 22, 0.95);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(25, 228, 228, 0.979);
-        }
-
-        .navbar-brand {
-            color: rgb(255, 255, 255);
-            scale: 2;
-        }
-
-        .spanNavbar {
-            color: aqua;
-        }
-
-
-
-        body {
-            background-color: rgba(240, 255, 254, 0.438);
-            color: black;
-            transition: 1s;
-        }
-    </style>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+    <title>Minimal Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        page: "#eef1ed",
+                        surface: "#ffffff",
+                        display: "#f7f8f5",
+                        ink: "#171918",
+                        key: "#f1f3ef",
+                        keyHover: "#e7eae4",
+                        operator: "#dfe4da",
+                        accent: "#1f5d45"
+                    }
+                }
+            }
+        };
+    </script>
 </head>
 
-<body id="body">
-
-    <nav class="navbar">
-        <div class="container">
-            <a href="#" class="navbar-brand">
-                GitHub<span class="spanNavbar">.</span>
-            </a>
-            <button class="btn navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
-                <span class="navbar-toggler-icon"></span>
+<body class="grid min-h-screen place-items-center bg-[#eef1ed] font-sans text-[#171918] transition-colors duration-200 dark:bg-[#171918] dark:text-[#f3f5f1]">
+    <main class="w-[min(92vw,340px)]">
+        <header class="mb-3.5 flex items-center justify-end">
+            <button class="grid h-[38px] w-[38px] place-items-center rounded-full border border-[#e7eae4] bg-white text-base text-[#171918] cursor-pointer dark:border-[#3b403d] dark:bg-[#242725] dark:text-[#f3f5f1]" id="changeBg" type="button" aria-label="Toggle dark theme" aria-pressed="false">
+                ◐
             </button>
+        </header>
 
-            <div class="collapse w-100 mt-3 navbar-collapse" id="navbarContent">
-                <ul class=" align-items-start flex-column navbar-nav nav-item">
-                    <a href="#" class="nav-link active">Início</a>
-                    <button class="btn nav-item btn-outline-primary accordiont" id="changeBg">Alterar Cor de
-                        Fundo</button>
-                </ul>
+        <section class="rounded-[24px] border border-[#7f847f]/15 bg-white p-[18px] shadow-[0_20px_50px_rgba(35,45,38,0.12)] dark:border-white/10 dark:bg-[#242725] dark:shadow-[0_20px_50px_rgba(0,0,0,0.25)]" aria-label="Calculator">
+            <input type="text" id="display" class="mb-3.5 h-[94px] w-full rounded-2xl border-0 bg-[#f7f8f5] px-5 py-5 text-right font-mono text-[2.25rem] font-medium leading-none text-[#171918] outline-none dark:bg-[#1d201e] dark:text-[#f3f5f1]" value="0" readonly aria-live="polite">
 
+            <div class="grid grid-cols-4 gap-2">
+                <button id="clear" class="aspect-square rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#9b3d3d] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#d28a8a] dark:hover:bg-[#3b403d]" type="button" aria-label="Clear">C</button>
+                <button id="backspace" class="aspect-square rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#171918] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#f3f5f1] dark:hover:bg-[#3b403d]" type="button" aria-label="Backspace">⌫</button>
+                <button id="divide" class="aspect-square rounded-[14px] border-0 bg-[#dfe4da] text-[1.05rem] font-[650] text-[#1f5d45] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#131514] dark:text-[#fff4f4] dark:hover:bg-[#3b403d]" type="button" data-operation="÷" aria-label="Divide">÷</button>
+                <button id="multiply" class="aspect-square rounded-[14px] border-0 bg-[#dfe4da] text-[1.05rem] font-[650] text-[#1f5d45] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#131514] dark:text-[#fff4f4] dark:hover:bg-[#3b403d]" type="button" data-operation="×" aria-label="Multiply">×</button>
+
+                <button id="seven" class="aspect-square rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#171918] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#f3f5f1] dark:hover:bg-[#3b403d]" type="button" data-number="7">7</button>
+                <button id="eight" class="aspect-square rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#171918] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#f3f5f1] dark:hover:bg-[#3b403d]" type="button" data-number="8">8</button>
+                <button id="nine" class="aspect-square rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#171918] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#f3f5f1] dark:hover:bg-[#3b403d]" type="button" data-number="9">9</button>
+                <button id="subtract" class="aspect-square rounded-[14px] border-0 bg-[#dfe4da] text-[1.05rem] font-[650] text-[#1f5d45] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#131514] dark:text-[#fff4f4] dark:hover:bg-[#3b403d]" type="button" data-operation="-" aria-label="Subtract">−</button>
+
+                <button id="four" class="aspect-square rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#171918] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#f3f5f1] dark:hover:bg-[#3b403d]" type="button" data-number="4">4</button>
+                <button id="five" class="aspect-square rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#171918] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#f3f5f1] dark:hover:bg-[#3b403d]" type="button" data-number="5">5</button>
+                <button id="six" class="aspect-square rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#171918] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#f3f5f1] dark:hover:bg-[#3b403d]" type="button" data-number="6">6</button>
+                <button id="add" class="aspect-square rounded-[14px] border-0 bg-[#dfe4da] text-[1.05rem] font-[650] text-[#1f5d45] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#131514] dark:text-[#fff4f4] dark:hover:bg-[#3b403d]" type="button" data-operation="+" aria-label="Add">+</button>
+
+                <button id="one" class="aspect-square rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#171918] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#f3f5f1] dark:hover:bg-[#3b403d]" type="button" data-number="1">1</button>
+                <button id="two" class="aspect-square rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#171918] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#f3f5f1] dark:hover:bg-[#3b403d]" type="button" data-number="2">2</button>
+                <button id="three" class="aspect-square rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#171918] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#f3f5f1] dark:hover:bg-[#3b403d]" type="button" data-number="3">3</button>
+                <button id="equals" class="aspect-square rounded-[14px] border-0 bg-[#1f5d45] text-[1.05rem] font-[650] text-white cursor-pointer transition active:scale-95 hover:bg-[#184936] dark:bg-[#fff4f4] dark:text-[#171918] dark:hover:bg-white" type="button" aria-label="Equals">=</button>
+
+                <button id="zero" class="col-span-2 rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#171918] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#f3f5f1] dark:hover:bg-[#3b403d]" type="button" data-number="0">0</button>
+                <button id="decimal" class="aspect-square rounded-[14px] border-0 bg-[#f1f3ef] text-[1.05rem] font-[650] text-[#171918] cursor-pointer transition active:scale-95 hover:bg-[#e7eae4] dark:bg-[#303431] dark:text-[#f3f5f1] dark:hover:bg-[#3b403d]" type="button" aria-label="Decimal point">.</button>
             </div>
-
-        </div>
-    </nav>
-    <main class="calculadora container bg-dark p-3 rounded shadow" style="max-width: 320px;">
-        <input type="text" id="display" class="form-control text-end mb-3 fs-3" placeholder="0" readonly>
-
-        <div class="botoes d-grid gap-2" style="grid-template-columns: repeat(4, 1fr);">
-            <button id="clear" class="btn btn-danger">C</button>
-            <button id="backspace" class="btn btn-secondary">⌫</button>
-            <button id="divide" class="btn btn-secondary">/</button>
-            <button id="multiply" class="btn btn-secondary">*</button>
-
-            <button id="seven" class="btn btn-light">7</button>
-            <button id="eight" class="btn btn-light">8</button>
-            <button id="nine" class="btn btn-light">9</button>
-            <button id="subtract" class="btn btn-secondary">-</button>
-
-            <button id="four"   class="btn btn-light">4</button>
-            <button id="five" class="btn btn-light">5</button>
-            <button id="six" class="btn btn-light">6</button>
-            <button id="add" class="btn btn-secondary">+</button>
-
-            <button id="one" class="btn btn-light">1</button>
-            <button id="two" class="btn btn-light">2</button>
-            <button id="three" class="btn btn-light">3</button>
-            <button id="equals" class="btn btn-success">=</button>
-
-            <button id="zero" class="btn btn-light">0</button>
-            <button id="decimal" class="btn btn-light">.</button>
-        </div>
+        </section>
     </main>
 
-
-
-
-
-
-
-    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
-        crossorigin="anonymous"></script>
     <script src="script.js"></script>
 </body>
 
